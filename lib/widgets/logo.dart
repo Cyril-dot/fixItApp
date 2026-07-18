@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
 
-/// The FixIt mark: a rounded hexagonal badge with a forged lightning-wrench
-/// bolt and an orbital ring — futuristic, minimal, professional.
+/// The FixIt mark: a rounded hexagonal badge with crossed artisan tools
+/// (hammer + open-end wrench) and an orbital ring — minimal, professional.
 class FxLogo extends StatelessWidget {
   final double size;
   final bool dark; // draw for dark backgrounds
@@ -57,16 +57,65 @@ class _FxLogoPainter extends CustomPainter {
       ..strokeWidth = r * .045;
     canvas.drawPath(_hex(c, r * .62, 4), line);
 
-    // Lightning-wrench bolt
-    final bolt = Path()
-      ..moveTo(c.dx + r * .10, c.dy - r * .46)
-      ..lineTo(c.dx - r * .26, c.dy + r * .06)
-      ..lineTo(c.dx - r * .02, c.dy + r * .06)
-      ..lineTo(c.dx - r * .12, c.dy + r * .46)
-      ..lineTo(c.dx + r * .28, c.dy - r * .08)
-      ..lineTo(c.dx + r * .04, c.dy - r * .08)
-      ..close();
-    canvas.drawPath(bolt, Paint()..color = FxColors.ink);
+    // ── Crossed artisan tools: hammer + open-end wrench ──
+    final ink = Paint()..color = FxColors.ink;
+    final inkStroke = Paint()
+      ..color = FxColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // WRENCH — diagonal ↗ (handle + open C-shaped head at the top end)
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(math.pi / 4); // 45°
+    // handle
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(0, r * .10), width: r * .13, height: r * .62),
+        Radius.circular(r * .07),
+      ),
+      ink,
+    );
+    // open-end head: thick arc with a jaw gap
+    inkStroke.strokeWidth = r * .13;
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(0, -r * .32), radius: r * .15),
+      -math.pi * 0.75, // gap opens at the top
+      math.pi * 1.5,
+      false,
+      inkStroke,
+    );
+    canvas.restore();
+
+    // HAMMER — diagonal ↖ (handle + rectangular head at the top end)
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.rotate(-math.pi / 4); // -45°
+    // handle
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(0, r * .14), width: r * .13, height: r * .58),
+        Radius.circular(r * .07),
+      ),
+      ink,
+    );
+    // head
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(0, -r * .28), width: r * .42, height: r * .17),
+        Radius.circular(r * .05),
+      ),
+      ink,
+    );
+    // claw hint under the head
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(r * .13, -r * .17), width: r * .10, height: r * .10),
+        Radius.circular(r * .03),
+      ),
+      ink,
+    );
+    canvas.restore();
 
     // Orbital ring
     final ring = Paint()
